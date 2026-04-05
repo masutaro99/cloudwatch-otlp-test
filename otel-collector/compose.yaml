@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: ../app
+    ports:
+      - "3000:3000"
+    environment:
+      OTEL_COLLECTOR_URL: http://otel-collector:4318
+    depends_on:
+      - otel-collector
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.149.0
+    command: ["--config", "/etc/otel-collector-config.yaml"]
+    # Docker API へのアクセスに root 権限を付与 (開発環境としてローカルの Mac OS で動作させるため)
+    user: "0:0"
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    environment:
+      AWS_ACCESS_KEY_ID: REPLACE_WITH_YOUR_ACCESS_KEY_ID
+      AWS_SECRET_ACCESS_KEY: REPLACE_WITH_YOUR_SECRET_ACCESS_KEY
+      AWS_SESSION_TOKEN: REPLACE_WITH_YOUR_SESSION_TOKEN
